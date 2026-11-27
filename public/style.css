@@ -19,7 +19,7 @@
 
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg-gradient);
+  background: skyblue;
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
