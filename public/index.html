@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Directory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <h2>User Directory</h2>
+      <p>Add a user to save directly into <code>users.json</code></p>
+    </div>
+
+    <form id="userForm">
+      <div class="input-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="e.g., Rock Neon" required />
+      </div>
+
+      <div class="input-group">
+        <label for="age">Age</label>
+        <input type="number" id="age" placeholder="e.g., 24" min="1" max="120" required />
+      </div>
+
+      <button type="submit">Save User</button>
+    </form>
+
+    <div class="list-header">
+      <h3>Stored Users</h3>
+      <span class="endpoint-badge">GET /api/user</span>
+    </div>
+
+    <ul id="userList"></ul>
+  </main>
+
+  <script>
+    const form = document.getElementById("userForm");
+    const userList = document.getElementById("userList");
+
+    async function loadUsers() {
+      try {
+        const res = await fetch("/api/user");
+        const users = await res.json();
+
+        if (!users.length) {
+          userList.innerHTML = `<div class="empty-state">No users saved yet. Add one above!</div>`;
+          return;
+        }
+
+        userList.innerHTML = users
+          .map(
+            (u) => `
+            <li>
+              <span class="user-name">${u.name}</span>
+              <span class="user-age">${u.age} yrs</span>
+            </li>`
+          )
+          .join("");
+      } catch (err) {
+        userList.innerHTML = `<div class="empty-state">Unable to load users from backend.</div>`;
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const age = Number(document.getElementById("age").value);
+
+      const res = await fetch("/api/user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, age }),
+      });
+
+      if (res.ok) {
+        form.reset();
+        loadUsers();
+      } else {
+        const err = await res.json();
+        alert(err.error || "Error saving user");
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>
